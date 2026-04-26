@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Restaurant Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#fff7ef,#fffdf9);
+      color:#222;
+      overflow-x:hidden;
+    }
+
+    .container{display:flex;min-height:100vh}
+
+    .sidebar{
+      width:90px;
+      background:#fff;
+      position:fixed;
+      height:100vh;
+      box-shadow:0 10px 30px rgba(0,0,0,.08);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:25px 0;
+      gap:25px;
+      z-index:1000;
+    }
+
+    .nav-icon{
+      width:52px;
+      height:52px;
+      border-radius:18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.2rem;
+      cursor:pointer;
+      color:#666;
+      transition:.4s;
+    }
+
+    .nav-icon:hover,.nav-icon.active{
+      background:linear-gradient(135deg,#ff7a00,#ff9d2f);
+      color:#fff;
+      transform:translateY(-4px);
+      box-shadow:0 12px 25px rgba(255,122,0,.3);
+    }
+
+    .main{
+      margin-left:90px;
+      width:calc(100% - 90px);
+      padding:30px;
+    }
+
+    .search-bar{
+      background:#fff;
+      border-radius:20px;
+      padding:18px 24px;
+      display:flex;
+      align-items:center;
+      gap:15px;
+      box-shadow:0 10px 30px rgba(0,0,0,.06);
+      margin-bottom:25px;
+    }
+
+    .search-bar input{
+      border:none;
+      outline:none;
+      width:100%;
+      font-size:1rem;
+      font-family:inherit;
+    }
+
+    .hero{
+      background:linear-gradient(135deg,#ff7900,#ff9e2c);
+      border-radius:30px;
+      padding:40px;
+      display:grid;
+      grid-template-columns:1.2fr 1fr;
+      gap:30px;
+      align-items:center;
+      color:#fff;
+      overflow:hidden;
+      margin-bottom:30px;
+      box-shadow:0 25px 50px rgba(255,121,0,.25);
+    }
+
+    .hero h1{font-size:4rem;line-height:1.1}
+    .hero p{font-size:1.2rem;margin:15px 0 25px;opacity:.95}
+
+    .hero button{
+      background:#fff;
+      color:#ff7900;
+      border:none;
+      padding:14px 30px;
+      border-radius:50px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.4s;
+    }
+
+    .hero button:hover{transform:scale(1.05)}
+
+    .hero img{
+      width:100%;
+      border-radius:25px;
+      animation:float 4s ease-in-out infinite;
+    }
+
+    .category-tabs{
+      display:flex;
+      gap:15px;
+      flex-wrap:wrap;
+      margin-bottom:30px;
+    }
+
+    .tab{
+      background:#fff;
+      border:none;
+      padding:14px 24px;
+      border-radius:30px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:0 8px 20px rgba(0,0,0,.06);
+      transition:.4s;
+    }
+
+    .tab:hover,.tab.active{
+      background:linear-gradient(135deg,#ff7900,#ff9d2f);
+      color:#fff;
+      transform:translateY(-3px);
+    }
+
+    .section-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:25px;
+    }
+
+    .section-header h2{font-size:2rem}
+
+    .food-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:25px;
+    }
+
+    .food-card{
+      background:#fff;
+      border-radius:25px;
+      overflow:hidden;
+      box-shadow:0 15px 35px rgba(0,0,0,.08);
+      transition:.5s;
+      animation:fadeUp .8s ease forwards;
+    }
+
+    .food-card:hover{
+      transform:translateY(-12px);
+      box-shadow:0 25px 45px rgba(0,0,0,.14);
+    }
+
+    .food-image{
+      position:relative;
+      height:200px;
+      overflow:hidden;
+    }
+
+    .food-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transition:.6s;
+    }
+
+    .food-card:hover img{transform:scale(1.12)}
+
+    .favorite{
+      position:absolute;
+      top:15px;
+      right:15px;
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      background:rgba(255,255,255,.95);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#ff5c5c;
+      cursor:pointer;
+    }
+
+    .food-content{padding:20px}
+    .food-category{
+      color:#ff7900;
+      font-size:.85rem;
+      font-weight:700;
+      text-transform:uppercase;
+      margin-bottom:8px;
+    }
+
+    .food-content h3{margin-bottom:8px}
+    .food-content p{color:#777;font-size:.92rem;margin-bottom:18px}
+
+    .food-footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .price{font-size:1.5rem;font-weight:800;color:#ff7900}
+
+    .add-btn{
+      width:48px;
+      height:48px;
+      border:none;
+      border-radius:15px;
+      background:linear-gradient(135deg,#ff7900,#ff9d2f);
+      color:#fff;
+      cursor:pointer;
+      font-size:1.1rem;
+      transition:.4s;
+    }
+
+    .add-btn:hover{transform:rotate(90deg)}
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(40px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-12px)}
+    }
+
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .hero h1{font-size:2.8rem}
+    }
+
+    @media(max-width:768px){
+      .sidebar{width:75px}
+      .main{margin-left:75px;width:calc(100% - 75px);padding:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="nav-icon active"><i class="fas fa-home"></i></div>
+      <div class="nav-icon"><i class="fas fa-utensils"></i></div>
+      <div class="nav-icon"><i class="fas fa-heart"></i></div>
+      <div class="nav-icon"><i class="fas fa-shopping-cart"></i></div>
+      <div class="nav-icon"><i class="fas fa-user"></i></div>
+    </aside>
+
+    <main class="main">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search your favorite food...">
+        <i class="fas fa-sliders-h"></i>
+      </div>
+
+      <section class="hero">
+        <div>
+          <h1>30% Off</h1>
+          <p>Discover delicious meals, fresh ingredients, and irresistible offers every day.</p>
+          <button>Order Now</button>
+        </div>
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4" alt="Restaurant">
+      </section>
+
+      <div class="category-tabs" id="categoryTabs"></div>
+
+      <div class="section-header">
+        <h2 id="sectionTitle">All Dishes</h2>
+      </div>
+
+      <div class="food-grid" id="foodGrid"></div>
+    </main>
+  </div>
+
+  <script>
+    const menuItems = [
+      {name:'Classic Cheeseburger', category:'Burgers', price:12, desc:'Juicy grilled beef with cheddar cheese.', img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd'},
+      {name:'Double Beef Burger', category:'Burgers', price:15, desc:'Double patty loaded with cheese.', img:'https://images.unsplash.com/photo-1550547660-d9450f859349'},
+      {name:'Veg Supreme Burger', category:'Burgers', price:10, desc:'Fresh veggie patty with sauces.', img:'https://images.unsplash.com/photo-1571091718767-18b5b1457add'},
+
+      {name:'Margherita Pizza', category:'Pizza', price:18, desc:'Classic Italian cheese pizza.', img:'https://images.unsplash.com/photo-1513104890138-7c749659a591'},
+      {name:'Pepperoni Pizza', category:'Pizza', price:22, desc:'Loaded with pepperoni and mozzarella.', img:'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee'},
+      {name:'Farmhouse Pizza', category:'Pizza', price:20, desc:'Fresh vegetables and herbs.', img:'https://images.unsplash.com/photo-1594007654729-407eedc4be65'},
+
+      {name:'Creamy Alfredo Pasta', category:'Pasta', price:16, desc:'Rich creamy sauce with herbs.', img:'https://images.unsplash.com/photo-1645112411341-6c4fd023882c'},
+      {name:'Red Sauce Penne', category:'Pasta', price:14, desc:'Penne tossed in tangy tomato sauce.', img:'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9'},
+      {name:'Chicken Pasta', category:'Pasta', price:19, desc:'Grilled chicken with white sauce.', img:'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb'},
+
+      {name:'Crispy Fried Chicken', category:'Chicken', price:17, desc:'Golden crispy fried chicken.', img:'https://images.unsplash.com/photo-1562967914-608f82629710'},
+      {name:'Hot Wings', category:'Chicken', price:14, desc:'Spicy and juicy chicken wings.', img:'https://images.unsplash.com/photo-1527477396000-e27163b481c2'},
+      {name:'Chicken Popcorn', category:'Chicken', price:11, desc:'Crunchy bite-sized chicken.', img:'https://images.unsplash.com/photo-1608039755401-742074f0548d'},
+
+      {name:'Chocolate Shake', category:'Drinks', price:8, desc:'Rich chocolate milkshake.', img:'https://images.unsplash.com/photo-1572490122747-3968b75cc699'},
+      {name:'Strawberry Smoothie', category:'Drinks', price:7, desc:'Fresh strawberries blended smooth.', img:'https://images.unsplash.com/photo-1553531889-56cc480ac5cb'},
+      {name:'Iced Coffee', category:'Drinks', price:6, desc:'Cold brewed premium coffee.', img:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735'},
+
+      {name:'Chocolate Lava Cake', category:'Desserts', price:9, desc:'Warm cake with molten center.', img:'https://images.unsplash.com/photo-1563805042-7684c019e1cb'},
+      {name:'Blueberry Cheesecake', category:'Desserts', price:11, desc:'Creamy cheesecake with berries.', img:'https://images.unsplash.com/photo-1533134242443-d4fd215305ad'},
+      {name:'Ice Cream Sundae', category:'Desserts', price:8, desc:'Vanilla ice cream with toppings.', img:'https://images.unsplash.com/photo-1570197788417-0e82375c9371'}
+    ];
+
+    const categories = ['All', ...new Set(menuItems.map(item => item.category))];
+    const foodGrid = document.getElementById('foodGrid');
+    const categoryTabs = document.getElementById('categoryTabs');
+    const searchInput = document.getElementById('searchInput');
+    const sectionTitle = document.getElementById('sectionTitle');
+
+    let activeCategory = 'All';
+
+    function createTabs() {
+      categories.forEach(category => {
+        const btn = document.createElement('button');
+        btn.className = `tab ${category === 'All' ? 'active' : ''}`;
+        btn.textContent = category;
+        btn.onclick = () => {
+          document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = category;
+          sectionTitle.textContent = category === 'All' ? 'All Dishes' : category;
+          renderFoods();
+        };
+        categoryTabs.appendChild(btn);
+      });
+    }
+
+    function renderFoods() {
+      const searchTerm = searchInput.value.toLowerCase();
+
+      const filtered = menuItems.filter(item => {
+        const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
+        const matchesSearch = item.name.toLowerCase().includes(searchTerm) ||
+                              item.category.toLowerCase().includes(searchTerm) ||
+                              item.desc.toLowerCase().includes(searchTerm);
+        return matchesCategory && matchesSearch;
+      });
+
+      foodGrid.innerHTML = filtered.map((item, index) => `
+        <div class="food-card" style="animation-delay:${index * 0.1}s">
+          <div class="food-image">
+            <img src="${item.img}" alt="${item.name}">
+            <div class="favorite"><i class="fas fa-heart"></i></div>
+          </div>
+          <div class="food-content">
+            <div class="food-category">${item.category}</div>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <div class="food-footer">
+              <span class="price">$${item.price}</span>
+              <button class="add-btn"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', renderFoods);
+
+    document.querySelectorAll('.nav-icon').forEach(icon => {
+      icon.addEventListener('click', () => {
+        document.querySelectorAll('.nav-icon').forEach(i => i.classList.remove('active'));
+        icon.classList.add('active');
+      });
+    });
+
+    createTabs();
+    renderFoods();
+  </script>
+</body>
+</html>
